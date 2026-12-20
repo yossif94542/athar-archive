@@ -128,6 +128,10 @@
             // database still holds from before it.
             roomTheme: 'pink',
             roomThemeAt: 0,
+            // how the two of them are shown on the cover, per room and shared:
+            // line, plate, or his plant between the names (the default)
+            coupleStyle: 'plant',
+            coupleStyleAt: 0,
             // when the plant was last reset: nothing before this moment counts
             lightResetAt: 0,
             lightPoints: 0
@@ -248,6 +252,12 @@
                     }
                     if (typeof parsed.companions.roomThemeAt === 'number') {
                         localState.companions.roomThemeAt = parsed.companions.roomThemeAt;
+                    }
+                    if (parsed.companions.coupleStyle === 'line' || parsed.companions.coupleStyle === 'plate' || parsed.companions.coupleStyle === 'plant') {
+                        localState.companions.coupleStyle = parsed.companions.coupleStyle;
+                    }
+                    if (typeof parsed.companions.coupleStyleAt === 'number') {
+                        localState.companions.coupleStyleAt = parsed.companions.coupleStyleAt;
                     }
                 }
                 if (parsed.ritualsDate === getTodayKey() && parsed.rituals) {
@@ -1796,6 +1806,124 @@
         applyRoomTheme();
     }
 
+    /* ------------------------------------------------------------------
+       How the two of you are shown: three treatments for the cover. The
+       choice is saved with the room, like its palette, so both of them open
+       the same cover. The plant is the default: it is drawn from his own
+       hand, and it is the thing the two of them grow together.
+       ------------------------------------------------------------------ */
+    const COUPLE_STYLES = ['line', 'plate', 'plant'];
+
+    function coupleStyleNow() {
+        const s = localState.companions.coupleStyle;
+        return COUPLE_STYLES.indexOf(s) === -1 ? 'plant' : s;
+    }
+
+    function coupleNames() {
+        const el = document.getElementById('ui-n');
+        if (!el) return ['', ''];
+        const raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!raw) return ['', ''];
+        const parts = raw.split('&');
+        if (parts.length > 1) return [parts[0].trim(), parts.slice(1).join('&').trim()];
+        return [raw, ''];
+    }
+
+    function paintPairTag() {
+        const tag = document.getElementById('zk-pair-tag');
+        if (!tag) return;
+        const names = coupleNames();
+        const bolds = tag.querySelectorAll('b');
+        if (bolds.length === 2) {
+            if (bolds[0].textContent !== names[0]) bolds[0].textContent = names[0];
+            if (bolds[1].textContent !== names[1]) bolds[1].textContent = names[1];
+        }
+        tag.setAttribute('aria-hidden', 'true');
+        // the tag replaces the two circles only once it has both names
+        const ready = !!(names[0] && names[1]);
+        tag.classList.toggle('zk-ready', ready);
+        if (tag.parentNode) tag.parentNode.classList.toggle('zk-pair-ready', ready);
+    }
+
+    function ensureInlinePlant(on) {
+        const names = document.getElementById('ui-n');
+        if (!names) return;
+        const existing = document.getElementById('zk-couple-plant-inline');
+        if (!on) {
+            if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+            return;
+        }
+        if (existing && existing.parentNode === names) return;
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        const img = document.createElement('img');
+        img.id = 'zk-couple-plant-inline';
+        img.className = 'zk-cs-plant-inline';
+        img.src = 'plant/7-full.png';
+        img.alt = '';
+        img.setAttribute('aria-hidden', 'true');
+        const amp = names.querySelector('.zk-amp');
+        if (amp && amp.parentNode === names) names.insertBefore(img, amp);
+        else names.appendChild(img);
+    }
+
+    function applyCoupleStyle() {
+        const style = coupleStyleNow();
+        try { document.documentElement.setAttribute('data-zk-couple', style); } catch (e) { }
+        ensureInlinePlant(style === 'plant');
+        paintPairTag();
+        const pick = document.getElementById('zk-couple-style-pick');
+        if (pick) {
+            pick.querySelectorAll('button[data-couple-style]').forEach(b => {
+                const on = (b.getAttribute('data-couple-style') || 'plant') === style;
+                b.classList.toggle('on', on);
+                // the Design tab paints the chosen control from aria-pressed, so
+                // the couple can see which of the three is in force
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+    }
+
+    async function setCoupleStyle(next) {
+        const style = COUPLE_STYLES.indexOf(next) === -1 ? 'plant' : next;
+        localState.companions.coupleStyle = style;
+        localState.companions.coupleStyleAt = Date.now();
+        const cardId = getCardId();
+        saveLocalCaches(cardId);
+        applyCoupleStyle();
+        if (window.firebaseData && cardId) {
+            try {
+                const results = await Promise.allSettled([
+                    window.firebaseData.ref(`users/${cardId}/companions/coupleStyle`).set(style),
+                    window.firebaseData.ref(`users/${cardId}/companions/coupleStyleAt`).set(localState.companions.coupleStyleAt)
+                ]);
+                noteSaveResult(results[0] && results[0].status === 'fulfilled');
+            } catch (e) {
+                noteSaveResult(false);
+            }
+        }
+        return style;
+    }
+
+    function bindCoupleStyleAdmin() {
+        const pick = document.getElementById('zk-couple-style-pick');
+        if (pick && pick.dataset.wired !== '1') {
+            pick.dataset.wired = '1';
+            pick.addEventListener('click', (e) => {
+                const b = e.target.closest('button[data-couple-style]');
+                if (!b) return;
+                setCoupleStyle(b.getAttribute('data-couple-style') || 'plant');
+            });
+        }
+        applyCoupleStyle();
+        // the names are editable, and the line is rewritten whenever they
+        // change, so the plant is put back if that rewrite took it away
+        if (!window.__zkCoupleWatch) {
+            window.__zkCoupleWatch = setInterval(() => {
+                if (coupleStyleNow() === 'plant') ensureInlinePlant(true);
+            }, 4000);
+        }
+    }
+
     /* The plant's own reset, separate from the note wipe on purpose: it clears
        the light and nothing else, so reaching for it cannot cost him a note. */
     async function resetPlantLight(label) {
@@ -1849,6 +1977,7 @@
         renderMomentsLog();
         renderBranchPopover();
         applyRoomTheme();
+        applyCoupleStyle();
         renderSaveNotice();
     }
 
@@ -2523,6 +2652,11 @@
                 localState.companions.roomTheme = val.roomTheme;
                 localState.companions.roomThemeAt = Number(val.roomThemeAt || 0);
             }
+            if ((val.coupleStyle === 'line' || val.coupleStyle === 'plate' || val.coupleStyle === 'plant') &&
+                Number(val.coupleStyleAt || 0) > Number(localState.companions.coupleStyleAt || 0)) {
+                localState.companions.coupleStyle = val.coupleStyle;
+                localState.companions.coupleStyleAt = Number(val.coupleStyleAt || 0);
+            }
             if (typeof val.timeIndex === 'number') localState.companions.timeIndex = val.timeIndex;
             // the old score only ever climbed; it is not a floor any more, or a
             // reset could never take the plant back down
@@ -2594,6 +2728,7 @@
         bindEvents();
         bindPastDays();
         bindRoomThemeAdmin();
+        bindCoupleStyleAdmin();
         bindNoteChanges();
         renderAll();
 
@@ -2631,6 +2766,9 @@
         setRoomTheme,
         applyRoomTheme,
         roomTheme: roomThemeNow,
+        setCoupleStyle,
+        applyCoupleStyle,
+        coupleStyle: coupleStyleNow,
         resetPlant: resetPlantLight,
         lightTable: () => ({ ...LIGHT })
     };

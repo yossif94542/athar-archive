@@ -40,7 +40,10 @@
 
     function mark() {
         var current = read();
-        document.querySelectorAll('.zk-theme-pick button').forEach(function (b) {
+        // only this picker's own buttons: the room and the couple pickers share
+        // the .zk-theme-pick look, and a button with no data-theme-id was being
+        // marked as the current theme whenever "Our page" (the empty id) was on.
+        document.querySelectorAll('.zk-theme-pick button[data-theme-id]').forEach(function (b) {
             b.classList.toggle('on', (b.getAttribute('data-theme-id') || '') === current);
         });
     }

@@ -6135,10 +6135,13 @@ setTimeout(function () {
 
         <!-- 1. HEADER: Massive Bold Title Centered -->
                 <header class="text-center w-full relative mb-10 mt-10">
+            <div id="zk-couple-eyebrow"><span class="zk-cs-ar">بيننا</span><span class="zk-cs-dot">·</span><span class="zk-cs-en">BETWEEN US</span></div>
             <h1 id="ui-n" onclick="editTopContent('n')"
                 class="f-nun text-[68px] font-black tracking-tighter text-[#1e293b] leading-[1.02] break-words master-editable">Our page</h1>
+            <span id="zk-couple-rule" aria-hidden="true"></span>
             <p id="ui-story-text" onclick="editTopContent('w')"
                 class="f-cur text-[44px] text-pink-400 mt-4 pb-1 leading-[1.22] break-words relative z-10 master-editable">story!</p>
+            <img id="zk-couple-plant" src="plant/7-full.png" alt="" aria-hidden="true">
         </header>
 
         <!-- 2. MAIN MESSAGE (Franco): Clean text on pink background + Single Emoji Story Switch -->
@@ -6566,6 +6569,7 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <div id="fd-pair-emblem" class="absolute top-5 right-5 flex items-center gap-1.5 pointer-events-none">
                         <div id="fd-avatar-a" class="w-9 h-9 rounded-full bg-white/95 border-2 border-rose-200/80 flex items-center justify-center text-sm font-extrabold text-rose-500 f-nun leading-none overflow-hidden">A</div>
                         <div id="fd-avatar-b" class="w-9 h-9 rounded-full bg-rose-100/95 border-2 border-white flex items-center justify-center text-sm font-extrabold text-rose-600 f-nun leading-none overflow-hidden">B</div>
+                        <span id="zk-pair-tag" aria-hidden="true"><b></b><i class="zk-pair-amp">&amp;</i><img class="zk-pair-leaf" src="plant/7-full.png" alt=""><b></b></span>
                     </div>
 
                     <div class="relative z-10 mb-2 mt-11">
@@ -7006,6 +7010,13 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
                     <button type="button" data-room-theme="cream"><span>Cream</span><small>warm paper</small></button>
                 </div>
                 <p class="text-[10px] text-gray-400 mb-6 -mt-2">The room keeps its own palette. Pink is what it has always been; Cream is the same room on warm paper. Both of you see the choice.</p>
+                <span class="text-[10px] font-black text-gray-400 uppercase mt-4 mb-2 block tracking-widest">How the two of you are shown</span>
+                <div class="zk-theme-pick" id="zk-couple-style-pick">
+                    <button type="button" data-couple-style="line"><span>One line</span><small>editorial</small></button>
+                    <button type="button" data-couple-style="plate"><span>The plate</span><small>badge shape</small></button>
+                    <button type="button" data-couple-style="plant"><span>Plant between</span><small>default</small></button>
+                </div>
+                <p class="text-[10px] text-gray-400 mb-6 -mt-2">The two names at the top of the room. <b>Plant between</b> is where the rose from your room stands in place of the &amp;, because it is the one the two of you grow. Both of you see the choice.</p>
                 <label for="float-file" class="text-[10px] font-black text-gray-400 uppercase mb-2 block tracking-widest">Floating
                     Trigger Image</label>
                 <div
@@ -19119,5 +19130,266 @@ body.fx-blur .chat-container,body.fx-blur .soul-settings-pane,body.fx-blur .pin-
     setInterval(tidy, 4000);
 })();
 </script>
+<style id="zk-couple-style-css">
+/* ==========================================================================
+   How the two of you are shown.
+
+   Three treatments for the cover - the two names at the top of the room. The
+   choice lives with the room, beside its palette, and is saved per vault, so
+   both of them open the same cover.
+
+     line  - the two names on one line, editorial, a hairline under them.
+     plate - the names inside a plate shaped like the mark's badge, with his
+             plant resting on its edge.
+     plant - his plant stands where the "&" was. The default.
+
+   Nothing here touches the chip under the story, the corner mark, or the page
+   themes (Our page / Paper / Clay).
+   ========================================================================== */
+
+#zk-couple-eyebrow,
+#zk-couple-rule,
+#zk-couple-plant { display: none; }
+#zk-pair-tag { display: none; }
+
+/* ---- the eyebrow, shared by the styles that use it ---- */
+html[data-zk-couple] #zk-couple-eyebrow {
+    display: block;
+    font-family: 'Cairo', 'Amiri', 'Nunito', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .28em;
+    color: #8E7B74;
+    text-transform: uppercase;
+    line-height: 1.4;
+    margin: 0 0 12px;
+}
+html[data-zk-couple] #zk-couple-eyebrow .zk-cs-ar {
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+    padding-right: 7px;
+}
+html[data-zk-couple] #zk-couple-eyebrow .zk-cs-dot { padding: 0 8px; color: #C9AFA0; }
+body.zk-photo-bg #zk-couple-eyebrow { color: #4A3A32; text-shadow: 0 0 12px rgba(255, 255, 255, .95), 0 1px 2px rgba(255, 255, 255, .9); }
+
+/* ==========================================================================
+   01 - ONE LINE
+   ========================================================================== */
+html[data-zk-couple="line"] #ui-n {
+    font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
+    font-weight: 400 !important;
+    font-size: clamp(30px, 9.4vw, 40px) !important;
+    line-height: 1.14 !important;
+    letter-spacing: -0.005em !important;
+    color: #3B2A2E;
+}
+html[data-zk-couple="line"] #ui-n .zk-amp {
+    font-style: italic;
+    font-weight: 400;
+    font-size: .84em;
+    color: #B4737F;
+    padding: 0 .07em;
+}
+html[data-zk-couple="line"] #zk-couple-rule {
+    display: block;
+    width: 32px;
+    height: 1px;
+    background: #D9C0AF;
+    margin: 15px auto 12px;
+}
+html[data-zk-couple="line"] #ui-story-text {
+    font-family: 'Amiri', serif !important;
+    font-style: italic !important;
+    font-size: 17px !important;
+    line-height: 1.35 !important;
+    color: #C4798C !important;
+    margin-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   02 - THE PLATE
+   The header itself becomes the plate, so the frosted box the photo wallpaper
+   would put behind it is replaced by the plate's own opaque ground.
+   ========================================================================== */
+html[data-zk-couple="plate"] main#app-v > header,
+html[data-zk-couple="plate"] body.zk-photo-bg.zk-text-surface main#app-v > header {
+    background: #FBF3EA;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1.5px solid #4B1326;
+    border-radius: 46px;
+    max-width: 330px;
+    margin: 4px auto 22px;
+    padding: 26px 18px 24px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(75, 19, 38, .10);
+}
+html[data-zk-couple="plate"] #zk-couple-eyebrow {
+    font-family: 'Amiri', serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: .02em;
+    text-transform: none;
+    color: #A87F63;
+    margin-bottom: 9px;
+    text-shadow: none;
+}
+html[data-zk-couple="plate"] #zk-couple-eyebrow .zk-cs-en,
+html[data-zk-couple="plate"] #zk-couple-eyebrow .zk-cs-dot { display: none; }
+html[data-zk-couple="plate"] #ui-n {
+    font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
+    font-weight: 400 !important;
+    font-size: clamp(21px, 6.4vw, 26px) !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.005em !important;
+    color: #4B1326;
+    text-shadow: none;
+}
+html[data-zk-couple="plate"] #ui-n .zk-amp {
+    font-style: italic;
+    font-size: .84em;
+    color: #B4737F;
+    padding: 0 .06em;
+}
+html[data-zk-couple="plate"] #ui-story-text {
+    font-family: 'Amiri', serif !important;
+    font-style: italic !important;
+    font-size: 14.5px !important;
+    line-height: 1.4 !important;
+    color: #B4737F !important;
+    margin-top: 8px !important;
+    text-shadow: none;
+}
+html[data-zk-couple="plate"] #zk-couple-plant {
+    display: block;
+    position: absolute;
+    right: 15px;
+    bottom: 7px;
+    width: 66px;
+    height: auto;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   03 - THE PLANT BETWEEN THEM  (default)
+   ========================================================================== */
+html[data-zk-couple="plant"] #ui-n {
+    font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
+    font-weight: 400 !important;
+    font-size: clamp(28px, 8.8vw, 38px) !important;
+    line-height: 1.18 !important;
+    letter-spacing: -0.005em !important;
+    color: #3B2A2E;
+}
+html[data-zk-couple="plant"] #ui-n .zk-amp { display: none; }
+html[data-zk-couple="plant"] #ui-n .zk-cs-plant-inline {
+    display: inline-block;
+    width: 52px;
+    height: auto;
+    vertical-align: -13px;
+    margin: 0 3px;
+    pointer-events: none;
+}
+html[data-zk-couple="plant"] #ui-story-text {
+    font-family: 'Amiri', serif !important;
+    font-style: italic !important;
+    font-size: 17px !important;
+    line-height: 1.35 !important;
+    color: #C4798C !important;
+    margin-top: 10px !important;
+    padding-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   The pair on the first-date card: a tag with the two names, in the same
+   style as the cover, instead of two circles holding the letters A and B.
+   ========================================================================== */
+/* the tag only takes over once it holds the two names: until then the two
+   circles stay, so a slow or blocked script cannot leave a blank pill */
+html[data-zk-couple] #fd-pair-emblem.zk-pair-ready #fd-avatar-a,
+html[data-zk-couple] #fd-pair-emblem.zk-pair-ready #fd-avatar-b { display: none !important; }
+
+html[data-zk-couple] #zk-pair-tag {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 11.5px;
+    line-height: 1.2;
+    color: #3B2A2E;
+    background: #FFFCF6;
+    border: 1px solid #E9DACB;
+    border-radius: 999px;
+    padding: 4px 11px;
+    white-space: nowrap;
+}
+html[data-zk-couple] #zk-pair-tag.zk-ready { display: inline-flex; }
+html[data-zk-couple] #zk-pair-tag .zk-pair-amp { font-style: italic; color: #B4737F; padding: 0 .16em; }
+html[data-zk-couple] #zk-pair-tag .zk-pair-leaf { display: none; width: 15px; height: auto; }
+
+html[data-zk-couple="plate"] #zk-pair-tag {
+    background: #FBF3EA;
+    border: 1px solid #4B1326;
+    border-radius: 15px;
+    padding: 4px 13px;
+    font-size: 11px;
+    color: #4B1326;
+}
+html[data-zk-couple="plant"] #zk-pair-tag {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 11.5px;
+}
+html[data-zk-couple="plant"] #zk-pair-tag .zk-pair-amp { display: none; }
+html[data-zk-couple="plant"] #zk-pair-tag .zk-pair-leaf { display: inline-block; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-zk-couple] #zk-couple-plant,
+    html[data-zk-couple] #zk-pair-tag .zk-pair-leaf { transition: opacity .2s ease; }
+}
+
+/* ==========================================================================
+   Over a photo wallpaper the cover needs a ground of its own.
+
+   The page already puts dark ink with a white halo over a picture. That reads
+   on a bright photo and disappears on a dark one, and a wallpaper can be
+   either. A soft scrim under the cover with light ink reads on both, and it
+   only exists while a wallpaper is on: a couple who turns the frosted box on
+   gets the glass instead. The plate carries its own opaque ground, so it is
+   left alone here.
+   ========================================================================== */
+body.zk-photo-bg:not(.zk-text-surface) main#app-v > header {
+    position: relative;
+    isolation: isolate;
+}
+body.zk-photo-bg:not(.zk-text-surface) main#app-v > header::before {
+    content: '';
+    position: absolute;
+    inset: -22px -18px -18px;
+    z-index: -1;
+    border-radius: 34px;
+    background: radial-gradient(64% 72% at 50% 42%, rgba(24, 12, 18, .52), rgba(24, 12, 18, .18) 62%, rgba(24, 12, 18, 0) 100%);
+    pointer-events: none;
+}
+html[data-zk-couple="line"] body.zk-photo-bg:not(.zk-text-surface) #ui-n,
+html[data-zk-couple="line"] body.zk-photo-bg:not(.zk-text-surface) #ui-story-text,
+html[data-zk-couple="line"] body.zk-photo-bg:not(.zk-text-surface) #zk-couple-eyebrow,
+html[data-zk-couple="plant"] body.zk-photo-bg:not(.zk-text-surface) #ui-n,
+html[data-zk-couple="plant"] body.zk-photo-bg:not(.zk-text-surface) #ui-story-text,
+html[data-zk-couple="plant"] body.zk-photo-bg:not(.zk-text-surface) #zk-couple-eyebrow {
+    color: #FFF9F3;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 2px 22px rgba(0, 0, 0, .45);
+}
+html[data-zk-couple="line"] body.zk-photo-bg:not(.zk-text-surface) #zk-couple-rule {
+    background: rgba(255, 249, 243, .6);
+}
+html[data-zk-couple="plate"] body.zk-photo-bg:not(.zk-text-surface) main#app-v > header::before {
+    display: none;
+}
+</style>
+<script>try{document.documentElement.setAttribute("data-zk-couple",document.documentElement.getAttribute("data-zk-couple")||"plant");}catch(e){}</script>
 </body>
 </html>
